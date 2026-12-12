@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  username     String    @unique @db.VarChar(80)
+  name         String    @db.VarChar(100)
+  passwordHash String    @db.VarChar(255)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  sales        Sale[]
+  cashTransactionsCreated CashTransaction[] @relation("CashTransactionCreator")
+  cashTransactionsBorrowed CashTransaction[] @relation("CashTransactionBorrower")
+  repaymentsCreated       CashRepayment[]    @relation("CashRepaymentCreator")
+  cashOpeningsUpdated     CashOpening[]      @relation("CashOpeningUpdater")
+  operatingExpenses       OperatingExpense[]
+  stockPurchases          StockPurchase[]
+}
+
+model Session {
+  id        String   @id @db.Char(64)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Customer {
+  id        String       @id @default(uuid())
+  name      String       @db.VarChar(100)
+  phone     String       @unique @db.VarChar(30)
+  address   String       @db.Text
+  type      CustomerType
+  notes     String       @db.Text
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  sales     Sale[]
+
+  @@index([name])
+  @@index([type])
+}
+
+model Product {
+  id          String     @id @default(uuid())
+  name        String     @db.VarChar(120)
+  sku         String     @unique @db.VarChar(60)
+  description String     @db.Text
+  price       Decimal    @db.Decimal(15, 2)
+  costPrice   Decimal?   @db.Decimal(15, 2)
+  stock       Int        @default(0)
+  isPublished Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  saleItems   SaleItem[]
+  purchases   StockPurchase[]
+
+  @@index([name])
+  @@index([isPublished])
+}
+
+model Sale {
+  id            String        @id @default(uuid())
+  invoiceNumber String        @unique @db.VarChar(40)
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  soldById      String
+  soldBy        User          @relation(fields: [soldById], references: [id], onDelete: Restrict)
+  status        SaleStatus    @default(UNPAID)
+  subtotal      Decimal       @db.Decimal(15, 2)
+  discount      Decimal       @default(0) @db.Decimal(15, 2)
+  total         Decimal       @db.Decimal(15, 2)
+  paidAmount    Decimal       @default(0) @db.Decimal(15, 2)
+  paymentMethod PaymentMethod
+  notes         String        @db.Text
+  soldAt        DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  items         SaleItem[]
+
+  @@index([customerId])
+  @@index([soldById])
+  @@index([status])
+  @@index([soldAt])
+}
+
+model SaleItem {
+  id        String  @id @default(uuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity  Int
+  unitPrice Decimal @db.Decimal(15, 2)
+  unitCost  Decimal? @db.Decimal(15, 2)
+  subtotal  Decimal @db.Decimal(15, 2)
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model CashTransaction {
+  id          String                 @id @default(uuid())
+  type        CashTransactionType
+  amount      Decimal                @db.Decimal(15, 2)
+  description String                 @db.Text
+  borrowerId  String?
+  borrower    User?                  @relation("CashTransactionBorrower", fields: [borrowerId], references: [id], onDelete: SetNull)
+  createdById String
+  createdBy   User                   @relation("CashTransactionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  occurredAt  DateTime               @default(now())
+  createdAt   DateTime               @default(now())
+  repayments  CashRepayment[]
+
+  @@index([borrowerId])
+  @@index([createdById])
+  @@index([type])
+  @@index([occurredAt])
+}
+
+model CashRepayment {
+  id          String          @id @default(uuid())
+  transactionId String
+  transaction CashTransaction  @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  amount      Decimal         @db.Decimal(15, 2)
+  note        String          @db.Text
+  createdById String
+  createdBy   User            @relation("CashRepaymentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  paidAt      DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+
+  @@index([transactionId])
+  @@index([createdById])
+  @@index([paidAt])
+}
+
+model CashOpening {
+  id          Int      @id
+  amount      Decimal  @db.Decimal(15, 2)
+  startsAt    DateTime @db.DateTime(3)
+  updatedById String
+  updatedBy   User     @relation("CashOpeningUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+  updatedAt   DateTime @updatedAt
+}
+
+model OperatingExpense {
+  id          String   @id @default(uuid())
+  amount      Decimal  @db.Decimal(15, 2)
+  description String   @db.Text
+  occurredAt  DateTime @db.DateTime(3)
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+
+  @@index([occurredAt])
+  @@index([createdById])
+}
+
+model StockPurchase {
+  id          String   @id @default(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity    Int
+  unitCost    Decimal  @db.Decimal(15, 2)
+  total       Decimal  @db.Decimal(15, 2)
+  description String   @db.Text
+  occurredAt  DateTime @db.DateTime(3)
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+
+  @@index([occurredAt])
+  @@index([productId, occurredAt])
+  @@index([createdById])
+}
+
+enum CustomerType {
+  REGULAR
+  RESELLER
+}
+
+enum SaleStatus {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+}
+
+enum CashTransactionType {
+  OWNER_WITHDRAWAL
+  OWNER_LOAN
+}

@@ -1,0 +1,40 @@
+@media (max-width: 899px) {
+  .table-wrap { overflow-x: visible; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  tbody { display: grid; gap: 12px; }
+  tbody tr { padding: 5px 14px; border: 1px solid #d8e2d7; border-radius: 12px; background: #fbfcfa; }
+  td { padding: 10px 0; border-bottom: 1px solid #e5ece5; }
+  td:last-child { border-bottom: 0; }
+  td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 3px; color: #50665a; font-size: 14px; font-weight: 700; }
+  .empty-row td { color: var(--muted); }
+}
+
+@media (min-width: 600px) {
+  .content { padding-right: 24px; padding-left: 24px; }
+  .period-ranges, .period-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+  .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 26px 16px; box-shadow: none; }
+  .sidebar .brand.compact { display: flex; color: #fff; margin: 0 0 32px; }
+  .brand.compact span { color: #d2e3d6; }
+  .sidebar nav { grid-template-columns: 1fr; gap: 6px; }
+  .sidebar nav button { min-height: 54px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 14px; font-size: 16px; letter-spacing: 0; }
+  .sidebar .logout { display: block; margin-top: auto; }
+  .content { width: 100%; margin: 0 auto; padding: 32px 32px 56px; }
+  .topbar { margin-bottom: 26px; }
+  .topbar > .user-greeting { display: block; color: var(--muted); }
+  .mobile-brand { display: none; }
+  .mobile-logout { display: none; }
+  .card { padding: 26px; }
+  .stats { gap: 14px; }
+  .stats article { padding: 18px; }
+  .stats article strong { font-size: 22px; }
+  .table-wrap { overflow-x: auto; }
+  table { min-width: 620px; }
+}
+@media (min-width: 1200px) {
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-two { grid-template-columns: minmax(300px, .8fr) minmax(460px, 1.2fr); gap: 18px; }
+}

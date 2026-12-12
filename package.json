@@ -1,0 +1,19 @@
+{
+  "name": "sanga-sanga-mandalika-store-manager",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @sanga/api",
+    "dev:web": "npm run dev -w @sanga/web",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present"
+  }
+}
